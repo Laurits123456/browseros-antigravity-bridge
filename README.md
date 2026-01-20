@@ -1,148 +1,126 @@
-# 🚀 BrowserOS + Antigravity Bridge
+# BrowserOS Antigravity Bridge v2.0
 
-Use your **Antigravity subscription** to power BrowserOS with Claude Opus 4.5! 
+An OpenAI-compatible translation proxy that allows **BrowserOS** to use the **Antigravity Claude Proxy** for AI-powered browser automation.
 
-This bridge lets BrowserOS (an AI browser that can automate web tasks) use Antigravity's models instead of requiring your own API keys.
+## 🚀 Features
 
-## ✨ What You Get
+- **TRUE SSE Streaming** - Real-time response streaming, not buffered
+- **Thinking/Reasoning Display** - Shows AI's thought process inline
+- **Visible Action Names** - Human-readable labels for browser actions
+- **Tool Calling Support** - Full OpenAI function calling compatibility
+- **Image Support** - Handles base64 and URL images
+- **Retry Logic** - 3 retries with exponential backoff
+- **Multiple Model Support** - Claude, Gemini, GPT aliases
 
-- 🧠 **Claude Opus 4.5 Thinking** - Most powerful reasoning
-- ⚡ **Gemini 3 Flash** - Fastest responses
-- 🤖 **41+ Browser Tools** - Click, type, screenshot, fill forms
-- 🔌 **MCP Support** - Gmail, Google Sheets, LinkedIn, etc.
+## 📋 Requirements
 
-## 📦 Prerequisites
+- Python 3.8+
+- `antigravity-claude-proxy` running on port 8080
+- BrowserOS installed
 
-Before you start, you need:
-
-1. **BrowserOS** - [Download here](https://browseros.com)
-2. **Antigravity Account** - You need an active Antigravity subscription
-3. **antigravity-claude-proxy** - The official Antigravity proxy
-4. **Python 3** - For the translation layer
-
-### Install Dependencies
+## 🛠 Installation
 
 ```bash
-# Install antigravity-claude-proxy (requires npm)
-npm install -g antigravity-claude-proxy
+# Install dependencies
+pip install flask httpx
 
-# Login to Antigravity (first time only)
-antigravity-claude-proxy start
-# Follow the login prompts, then Ctrl+C
-
-# Install Python packages
-pip3 install flask httpx
+# Make start script executable
+chmod +x start.sh
 ```
 
-## 🚀 Quick Start
-
-### 1. Clone this repo
+## ⚡ Quick Start
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/browseros-antigravity-bridge.git
-cd browseros-antigravity-bridge
-```
-
-### 2. Start the bridge
-
-```bash
+# Start the proxy
 ./start.sh
 ```
 
-This will:
-- ✅ Start the Antigravity proxy on port 8080
-- ✅ Start the translation proxy on port 8081
-- ✅ Display your configuration settings
-
-### 3. Configure BrowserOS
-
-Open BrowserOS → **Settings** → **BrowserOS AI** → **+ Add custom provider**
-
-| Setting | Value |
-|---------|-------|
-| Provider Type | OpenAI Compatible |
-| Provider Name | Antigravity |
-| Base URL | `http://localhost:8081/v1` |
-| API Key | `test` |
-| Model | `claude-opus-4-5-thinking` |
-
-Click **Update** and set as **Default**.
-
-### 4. Use it!
-
-Click the **Agent** tab in BrowserOS and give commands like:
-- "Fill out this form"
-- "Extract prices from this page"
-- "Search for flights from X to Y"
-- "Check my Google Sheets data"
-
-## 🎛️ Available Models
-
-| Model | Speed | Description |
-|-------|-------|-------------|
-| `claude-opus-4-5-thinking` | Slow | Best for complex tasks |
-| `claude-sonnet-4-5-thinking` | Medium | Good balance |
-| `claude-sonnet-4-5` | Medium | Without thinking |
-| `gemini-3-flash` | Fast | Quick tasks |
-| `gemini-3-pro-high` | Medium | High quality Gemini |
-
-Want to switch models? Just add another provider in BrowserOS with a different model name!
-
-## 📊 Check Your Quota
-
-Visit http://localhost:8080 to see:
-- Linked accounts
-- Remaining quota
-- Model availability
-
-Or run:
-```bash
-curl "http://localhost:8080/account-limits?format=table"
-```
-
-## 🔧 Manual Start
-
-If you prefer to run things separately:
+Or manually:
 
 ```bash
-# Terminal 1
+# 1. Start antigravity-claude-proxy (in another terminal)
 antigravity-claude-proxy start
 
-# Terminal 2
+# 2. Start this translation proxy
 python3 proxy.py
 ```
 
-## ❓ Troubleshooting
+## 🔧 BrowserOS Configuration
 
-### "Invalid API key" in BrowserOS
-- Make sure both proxies are running
-- Check Base URL is `http://localhost:8081/v1` (port **8081**)
+1. Open BrowserOS Settings: `chrome://browseros/settings`
+2. Click **USE** on the **OpenAI Compatible** card
+3. Configure:
 
-### Browser actions failing
-- This is usually BrowserOS trying to control the browser
-- Try refreshing BrowserOS or restarting it
-- The AI model is working - it's the browser automation that failed
+| Field | Value |
+|-------|-------|
+| **Base URL** | `http://localhost:8081/v1/` |
+| **Model ID** | `claude-opus-4-5-thinking` |
+| **API Key** | `test` (or any value) |
+| **Context Window** | `200000` |
+| **Supports Images** | ✅ Checked |
 
-### "Max retries exceeded"
-- Restart the antigravity-claude-proxy
-- Check quota at http://localhost:8080
+4. Click **Save**
 
-### MCPs not working
-- Make sure you've connected the MCPs in BrowserOS Settings → Connect to MCPs
-- MCPs are handled by BrowserOS, our bridge just passes the tools
+## 🎯 Supported Models
 
-## 📁 Files
+| Model ID | Maps To |
+|----------|---------|
+| `claude-opus-4-5-thinking` | Claude Opus 4.5 (thinking) |
+| `claude-sonnet-4-5-thinking` | Claude Sonnet 4.5 (thinking) |
+| `gemini-3-flash` | Gemini 3 Flash |
+| `gemini-2.5-pro` | Gemini 2.5 Pro |
+| `gpt-4`, `gpt-4o` | → Claude Opus |
+| `gpt-4-turbo` | → Claude Sonnet |
+| `o1`, `o1-mini` | → Claude Opus/Sonnet |
 
-| File | Description |
-|------|-------------|
-| `start.sh` | One-click startup script |
-| `proxy.py` | Translation proxy (OpenAI ↔ Anthropic) |
-| `README.md` | This file |
+## 📡 API Endpoints
 
-## 🛑 Stopping
+| Endpoint | Description |
+|----------|-------------|
+| `POST /v1/chat/completions` | Chat completions (streaming & non-streaming) |
+| `GET /v1/models` | List available models |
+| `GET /health` | Health check |
 
-Press `Ctrl+C` in the terminal to stop all services.
+## 🎨 What You'll See in BrowserOS
 
-## 📜 License
+With this proxy, BrowserOS will display:
 
-MIT - Use freely!
+- **💭 Thinking:** The AI's reasoning process (italic text)
+- **🔧 Actions:** Human-readable action names before execution
+- **Progress:** X/Y actions completed
+- **Status:** Green checkmarks for completed actions
+
+## 🔍 Troubleshooting
+
+### "Failed to fetch" error
+1. Check if antigravity-claude-proxy is running: `curl http://localhost:8080/health`
+2. Check if this proxy is running: `curl http://localhost:8081/health`
+3. Restart both if needed
+
+### BrowserOS agent crashes
+This is a known BrowserOS issue (not related to this proxy). Try:
+- Restarting BrowserOS
+- Starting a new task
+
+### Actions show as "Execute action"
+This is a BrowserOS UI limitation. The action names ARE being sent correctly - BrowserOS just displays them generically in the action list (but you'll see them in the chat).
+
+## 📝 Changelog
+
+### v2.0.0
+- Complete rewrite with true SSE streaming
+- Added thinking/reasoning display
+- Added visible action names
+- Added retry logic with exponential backoff
+- Improved error handling
+- Added Gemini thinking support
+
+### v1.0.0
+- Initial release
+- Basic OpenAI to Anthropic translation
+- Streaming support
+- Tool calling support
+
+## 📄 License
+
+MIT
